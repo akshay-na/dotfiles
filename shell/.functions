@@ -388,8 +388,9 @@ archive() {
 
 # -------------------------------------------------------------------------------
 # Function: git_worktree_add
-# Purpose: Add a Git worktree for a branch. Creates missing local/remote branches
-#          via git-town append (parent = current branch) when installed, else plain git.
+# Purpose: Add a Git worktree for an exact branch name. Clears stale (registered-but-missing)
+#          worktree registrations before add. Missing branch + git-town: append → git branch -m
+#          (strip forced prefix) → set-parent → feature → worktree. No-town: worktree add -b.
 # Usage: git_worktree_add <branch-name>
 # -------------------------------------------------------------------------------
 function git_worktree_add() {
@@ -399,7 +400,8 @@ function git_worktree_add() {
     return 1
   fi
 
-  local SANITIZED_BRANCH_PATH WORKTREE_PATH GIT_ROOT REMOTE_BRANCH PREV_BRANCH
+  local SANITIZED_BRANCH_PATH WORKTREE_PATH WORKTREE_ABS GIT_ROOT REMOTE_BRANCH
+  local PREV_BRANCH ACTUAL_BRANCH PARENT_NOW WT_REGISTERED WT_LINE
   SANITIZED_BRANCH_PATH=$(echo "$BRANCH_NAME" | tr '/' '_')
   WORKTREE_PATH="../$SANITIZED_BRANCH_PATH"
 
@@ -421,24 +423,102 @@ function git_worktree_add() {
 
   cd "$GIT_ROOT" || return 1
 
+  # Absolute path for registry matching (parent of target must exist)
+  WORKTREE_ABS="$(cd "$(dirname "$WORKTREE_PATH")" && pwd)/$(basename "$WORKTREE_PATH")"
+
+  # Free target in worktree registry before any add (all code paths)
+  WT_REGISTERED=false
+  while IFS= read -r WT_LINE; do
+    if [[ "$WT_LINE" == "worktree $WORKTREE_ABS" ]]; then
+      WT_REGISTERED=true
+      break
+    fi
+  done < <(git worktree list --porcelain 2>/dev/null)
+
+  if [[ -e "$WORKTREE_ABS" ]]; then
+    if [[ "$WT_REGISTERED" == true ]]; then
+      echo "Error: Worktree already exists at '$WORKTREE_ABS'."
+      echo "Use that checkout, or remove it first: git worktree remove '$WORKTREE_PATH'"
+      return 1
+    fi
+    echo "Error: Path '$WORKTREE_ABS' already exists on disk (not a worktree for this repo)."
+    echo "Move/remove it, then retry. Refusing to clobber."
+    return 1
+  elif [[ "$WT_REGISTERED" == true ]]; then
+    echo "Stale worktree registration for missing path '$WORKTREE_ABS'. Clearing..."
+    if git worktree remove --force "$WORKTREE_PATH" 2>/dev/null || \
+       git worktree remove --force "$WORKTREE_ABS" 2>/dev/null; then
+      echo "Removed stale registration for '$WORKTREE_ABS'."
+    else
+      echo "git worktree remove failed; pruning dangling worktree registrations..."
+      if ! git worktree prune -v; then
+        echo "Error: Failed to clear stale worktree registration for '$WORKTREE_ABS'."
+        echo "Try manually: git worktree prune && git worktree remove --force '$WORKTREE_PATH'"
+        return 1
+      fi
+      echo "Pruned dangling worktree registrations."
+    fi
+  fi
+
   REMOTE_BRANCH=$(git ls-remote --heads origin "$BRANCH_NAME")
 
   if [[ -n "$REMOTE_BRANCH" ]]; then
-    # Branch exists remotely; fetch and set it up locally
+    # Branch exists remotely; fetch then worktree (--guess-remote useful here)
     echo "Branch '$BRANCH_NAME' exists remotely. Setting up locally..."
     git fetch origin "$BRANCH_NAME" || return 1
+    git worktree add --guess-remote "$WORKTREE_PATH" "$BRANCH_NAME" || return 1
   elif git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"; then
     # Branch already exists locally; worktree add only
     echo "Branch '$BRANCH_NAME' exists locally. Adding worktree..."
+    git worktree add "$WORKTREE_PATH" "$BRANCH_NAME" || return 1
   elif command -v git-town >/dev/null 2>&1; then
-    # New branch: Town append keeps parent = current checkout (not always main)
+    # New branch via Town: parent = current checkout; exact-name + feature type.
     PREV_BRANCH=$(git branch --show-current)
     echo "Branch '$BRANCH_NAME' missing. Creating via git town append (parent: ${PREV_BRANCH:-detached})..."
-    if ! git town append --non-interactive --no-sync "$BRANCH_NAME"; then
+    if ! git town append "$BRANCH_NAME" --non-interactive --no-sync; then
       echo "Error: git town append failed for '$BRANCH_NAME'."
       return 1
     fi
-    # Append switches onto the new branch; free it for worktree add
+
+    ACTUAL_BRANCH=$(git branch --show-current)
+    if [[ -z "$ACTUAL_BRANCH" ]]; then
+      echo "Error: git town append left a detached HEAD; expected a branch."
+      return 1
+    fi
+
+    if [[ "$ACTUAL_BRANCH" != "$BRANCH_NAME" ]]; then
+      # Town rename re-applies branch-prefix (feature/) → same name → "cannot rename".
+      # Only git branch -m can strip the forced prefix; repair lineage after.
+      echo "Town created '$ACTUAL_BRANCH' (requested '$BRANCH_NAME')."
+      echo "git town rename cannot strip configured branch-prefix; using git branch -m + set-parent..."
+      if ! git branch -m "$BRANCH_NAME"; then
+        echo "Error: git branch -m failed for '$ACTUAL_BRANCH' → '$BRANCH_NAME'."
+        echo "Still on '$ACTUAL_BRANCH'. Fix manually, then retry."
+        return 1
+      fi
+    fi
+
+    # Repair lineage after prefix-strip rename, or when parent config is missing/wrong
+    PARENT_NOW=$(git config --get "git-town-branch.${BRANCH_NAME}.parent" 2>/dev/null || true)
+    if [[ "$ACTUAL_BRANCH" != "$BRANCH_NAME" || -z "$PARENT_NOW" || "$PARENT_NOW" != "$PREV_BRANCH" ]]; then
+      if [[ -z "$PREV_BRANCH" ]]; then
+        echo "Error: Cannot set Town parent for '$BRANCH_NAME'; previous checkout was detached."
+        return 1
+      fi
+      echo "Setting Town parent of '$BRANCH_NAME' → '$PREV_BRANCH'..."
+      if ! git town set-parent --non-interactive "$PREV_BRANCH"; then
+        echo "Error: git town set-parent failed; expected parent '$PREV_BRANCH' for '$BRANCH_NAME'."
+        return 1
+      fi
+    fi
+
+    echo "Marking '$BRANCH_NAME' as a Town feature branch..."
+    if ! git town feature "$BRANCH_NAME"; then
+      echo "Error: git town feature failed for '$BRANCH_NAME'."
+      return 1
+    fi
+
+    # Free the new branch for worktree add
     if [[ -n "$PREV_BRANCH" ]]; then
       if ! git switch "$PREV_BRANCH"; then
         echo "Error: Created '$BRANCH_NAME' but failed to switch back to '$PREV_BRANCH'."
@@ -448,14 +528,14 @@ function git_worktree_add() {
       echo "Error: Created '$BRANCH_NAME' but previous checkout was detached; cannot free branch for worktree."
       return 1
     fi
+
+    git worktree add "$WORKTREE_PATH" "$BRANCH_NAME" || return 1
   else
-    # Fallback without git-town
-    echo "Branch '$BRANCH_NAME' does not exist remotely. Creating a new branch..."
-    git branch "$BRANCH_NAME" || return 1
+    # No git-town: create branch from HEAD and worktree in one step
+    echo "Branch '$BRANCH_NAME' missing (no git-town). Creating via git worktree add -b..."
+    git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH" || return 1
   fi
 
-  # Add the new worktree based on the specified branch
-  git worktree add --guess-remote "$WORKTREE_PATH" "$BRANCH_NAME" || return 1
   echo "Worktree added for branch '$BRANCH_NAME'."
 
   if [[ -d "./.cursor" ]]; then
