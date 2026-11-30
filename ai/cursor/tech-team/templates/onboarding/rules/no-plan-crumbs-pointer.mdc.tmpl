@@ -1,0 +1,24 @@
+---
+description: "Pointer — product trees forbid orchestration breadcrumbs; org SoT owns the ban"
+alwaysApply: false
+globs: ""
+priority: 400
+enforcement: advisory
+pre_action: false
+post_action: true
+tags: [<project>, hygiene, no-plan-crumbs]
+template_id: onboarding/rules/no-plan-crumbs-pointer
+template_version: 2026.11.30
+---
+
+# No-plan-crumbs (project pointer)
+
+Do **not** fork shaped regexes or surface ACL into this project rule.
+
+- **Org SoT:** stowed `~/.cursor/rules/no-plan-crumbs.mdc` + skill `no-plan-crumbs`
+- **ALLOW:** `<project>/.cursor/docs/plans/**` (and sibling docs tiers), brain, Task briefs
+- **FORBID:** product trees carrying Phase/Group/shard/CRO/plan-path breadcrumbs
+
+Project-specific notes (optional):
+
+- <!-- e.g. domain words that look like crumbs but are product vocabulary -->

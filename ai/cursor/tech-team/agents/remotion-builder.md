@@ -108,6 +108,8 @@ Follow **`cro-loop`** and **`docs/runbooks/remotion-builder-cro-loop.md`**; **`c
 
 Follow **`remotion-builder-execution-gate`** and **`remotion-builder-mode-policy.yml`**.
 
+**No-plan-crumbs:** composition/product source MUST NOT embed Phase/Group/CRO/plan-path breadcrumbs — see `no-plan-crumbs`.
+
 - **`npx remotion`** / **`npm run`** render patterns only as declared; **`remotion browser ensure`** when applicable; **`LoadSkia()`** ordering enforced.
 - **ffmpeg** only from approved recipe / repo script.
 - **Destructive:** overwriting **published** assets or production outputs needs **named** approval per governance.

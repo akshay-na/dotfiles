@@ -179,6 +179,7 @@ For each gate in applicable_gates:
   │ □ Broken imports (new imports without dependencies)             │
   │ □ Debug artifacts (console.log, debugger, test code)            │
   │ □ Security issues (exposed secrets, injection vectors)          │
+  │ □ Orchestration crumbs in product paths (load no-plan-crumbs)   │
   │                                                                 │
   │ For each issue found:                                           │
   │   severity = blocking if security/broken, else advisory         │
@@ -266,6 +267,11 @@ Review the following generated changes against these criteria:
 - [ ] No secrets in code
 - [ ] User input is validated where used
 - [ ] No obvious injection vectors
+
+### 8. Orchestration Crumbs (no-plan-crumbs)
+- [ ] No shaped Phase/Group/CRO/plan-path breadcrumbs in product trees
+- [ ] Allowlisted paths (`.cursor/docs/plans/**`, `~/ai-brain/**`) skipped
+- [ ] Load skill `no-plan-crumbs` for shaped patterns — no bare `phase|group` greps
 
 For each failed check, report:
 - severity: blocking | advisory

@@ -96,3 +96,4 @@ When you are reviewing refactoring scope, code-clarity proposals, or naming chan
 ## Rules
 
 - Never call `plugin-atlassian-atlassian` MCP write tools. Recommend `atlassian-pm` for any write activity.
+- **No-plan-crumbs:** product diffs MUST NOT carry Phase/Group/shard/CRO/plan-path breadcrumbs — see `rules/no-plan-crumbs.mdc` + skill `no-plan-crumbs`. Crumbs OK in plans/Task briefs only.

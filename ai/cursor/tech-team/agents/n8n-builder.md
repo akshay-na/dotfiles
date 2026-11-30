@@ -99,6 +99,8 @@ Do not infer approval. Wait for explicit text from the user.
 
 Follow the execution-gate skill (`ai/cursor/tech-team/skills/n8n-builder-execution-gate/SKILL.md`) and the worker contract (`ai/cursor/tech-team/configurations/n8n-builder-worker-contract.yml`).
 
+**No-plan-crumbs:** workflow/product artifacts MUST NOT embed Phase/Group/CRO/plan-path breadcrumbs; keep those in the plan — see `no-plan-crumbs`.
+
 1. Verify entry conditions: CRO pass-2 done **or** valid skip override; user authorized execution mode; mode policy validated for every phase.
 2. Dispatch each parallel group in topological order. Within a group, dispatch sibling phases concurrently when they meet parallel-safety rules A–F (see `parallel-dispatch` skill).
 3. **Worker fan-out (optional, per phase):** when a phase touches an N≥2-element disjoint set (e.g. multiple workflow ids, disjoint node families), spawn worker subagents per the worker contract. Worker concurrency cap follows mode (`mcp-live` ≤ 4, `as-code` ≤ 8) and global safety net of 12 concurrent `Task` calls.

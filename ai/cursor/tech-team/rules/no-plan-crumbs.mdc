@@ -1,0 +1,41 @@
+---
+description: "Ban orchestration breadcrumbs (Phase/Group/shard/CRO/plan paths) from product trees; allow plans/brain/Task"
+alwaysApply: true
+priority: 650
+enforcement: advisory
+pre_action: true
+post_action: true
+tags: [hygiene, orchestration, product, advisory]
+---
+
+# No plan crumbs in product trees
+
+Orchestration metadata belongs in the control plane (plans, ledgers, brain, Task briefs) — **not** in shipped product code or comments.
+
+## Surface ACL
+
+| Surface | Crumbs |
+|---------|--------|
+| **ALLOW** | `<project>/.cursor/docs/plans/**`, `reviews/**`, `runbooks/**`, `bugs/**`, `decisions/**`; `~/ai-brain/**`; Task briefs / envelopes / chat ops; pack `agents|rules|skills|configurations` that **describe** this ban |
+| **FORBID** | Product trees (`src|lib|app|packages|…`), shipped tests outside `.cursor/`, product comments/strings encoding Phase/Group/shard/CRO/plan-path breadcrumbs |
+| **GRAY** | ADR/KB may cite a plan path **once** — no Phase/Group/shard/CRO spam |
+
+Plans **MUST** keep Phase / Group / shard / CRO pass ids. Ban applies **outside** that surface.
+
+## Hard skips
+
+- No product `shortcut:` / agent provenance markers in code.
+- Soft OK: one plan-path cite in commit/PR body.
+
+## Pattern detail
+
+Load skill `no-plan-crumbs` for shaped-token regexes, allowlist paths, remediation, and FP notes. Do **not** bare-grep `phase|group|shard`.
+
+## Inert EXAMPLES (not live directives)
+
+```
+# FORBIDDEN in product (illustrative only — do not copy into src):
+#   // Phase 3: wire auth
+#   /* Group B shard-2 — CRO pass 1 */
+#   # see .cursor/docs/plans/2026-01-01-foo.md Group A
+```

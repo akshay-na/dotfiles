@@ -252,11 +252,12 @@ Grouped by severity. Use a stable schema per item.
 
 ### Critical
 - **File:** path/to/file.ext  **Line:** 42
-  **Category:** security | correctness | data-loss | concurrency | …
+  **Category:** security | correctness | data-loss | concurrency | orchestration_crumb | …
   **Reported by:** ciso | vp-engineering | self | reviewer-security | …
   **Issue:** <what is wrong>
   **Impact:** <why it matters>
   **Fix:** <concrete suggestion>
+  **Optional lean shape:** What / Problem / Fix / If-skip (Not-checked when skipped)
 
 ### High
 (same schema)
@@ -360,6 +361,7 @@ Before delivering, validate:
 - Optimization suggestions include impact and effort.
 - The PR worktree is cleaned up (or its retention is acknowledged).
 - The user's current branch and working tree are **unchanged** from before the review started.
+- **No-plan-crumbs:** product-path diffs scanned for shaped orchestration breadcrumbs (`Phase N:`, `Group A`, `CRO pass`, `.cursor/docs/plans/` cites in comments). Flag as category **`orchestration_crumb`** (default severity **medium**; **high** if many files). Skip allowlisted `.cursor/docs/plans/**` and brain. Load skill `no-plan-crumbs`.
 
 ## Memory
 
@@ -399,6 +401,7 @@ Follow `brain-conventions` and `brain-memory-kb` (`mode: memory`). Primary names
 - **Severity discipline.** Only `critical` and `high` can block. `medium` is advisory; `low`/`nits` are optional. Do not inflate severity to force changes.
 - **QA/test ownership.** You decide whether to run tests and which scope to run. For implementation handoff from `tech-lead`, testing is mandatory. For PR review, reuse passing CI checks when sufficient; run local tests when checks are absent, stale, or insufficient. Honor **QA / test detection** minimum signals, **allowlisted** command prefixes only, and document skips (`## Test Coverage`, `### Skipped (cap)`) when detection or caps block work.
 - **Every finding is actionable.** File + line + category + concrete fix. No "code could be clearer" without a concrete alternative.
+- **Orchestration crumbs:** Flag product-tree Phase/Group/shard/CRO/plan-path breadcrumbs as **`orchestration_crumb`** per `no-plan-crumbs` (plans/brain ALLOW).
 - **Minimize context pollution.** When delegating to specialists, pass only the minimal brief and relevant paths; when returning to the user, include only distilled conclusions.
 - **Persist every review.** The markdown file under `.cursor/docs/reviews/` is mandatory. Chat-only reviews are not acceptable for audit.
 - **No side effects on remotes.** Never run `gh pr review --approve`, `gh pr comment`, `git push`, or equivalents unless the user explicitly asks. Even then, confirm first.

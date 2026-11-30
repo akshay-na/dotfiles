@@ -16,3 +16,4 @@ alwaysApply: true
 
 1. Making changes unrelated to the task — suggest improvements instead.
 2. Getting stuck without asking for help — if struggling, just ask.
+3. Leaving orchestration breadcrumbs in product trees — see `no-plan-crumbs`.

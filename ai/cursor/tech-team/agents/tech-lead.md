@@ -154,6 +154,10 @@ Before first dispatch: confirm skills resolve — **`task-orchestration`**, **`c
 - **No silent-merge** of N fan-out instances if disjoint-touches preflight fails — fall back to **single-instance sequential** and log fan-out disable.
 - **No manual loop toggle** — implementation loop is mandatory.
 
+## No-plan-crumbs
+
+Task briefs MAY include Phase/Group/shard/CRO ids. Product diffs from implementers MUST NOT — enforce via `no-plan-crumbs` when reviewing merged diffs before `code-reviewer` handoff.
+
 ## Skill references
 
 - [`task-orchestration`](~/.cursor/skills/task-orchestration/SKILL.md)

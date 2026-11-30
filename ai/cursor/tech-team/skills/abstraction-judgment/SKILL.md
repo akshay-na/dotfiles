@@ -24,6 +24,8 @@ Introduce abstractions only when patterns are stable and the payoff is clear. Pr
 
 **Related (user-invoked only):** whole-codebase structural rewrite → `../untangle-codebase/SKILL.md`. Never auto-dispatch from orchestrators; explicit user invoke only.
 
+**Related (opt-in lean diffs):** smallest-complete / never-cut / caller-grep checklist → `../lean-change/SKILL.md`. Complements this skill; does **not** replace the rule of three. Keep product trees free of plan crumbs → `../no-plan-crumbs/SKILL.md`.
+
 ## Core Competencies
 
 | Competency | Key Question |

@@ -74,6 +74,10 @@ All **project-maintained** Cursor docs live under **`<project>/.cursor/docs/`** 
     └── bugs/        # bug-bot bug-hunt reports (sibling of reviews/)
 ```
 
+## Orchestration ids vs product trees (no-plan-crumbs)
+
+Plans, runbooks, reviews, bugs, decisions under **`<project>/.cursor/docs/`** and brain/session ledgers **ALLOW** Phase / Group / shard / CRO pass ids (scheduling topology). Product trees **FORBID** those breadcrumbs in code/comments — see `rules/no-plan-crumbs.mdc`. Soft OK: one plan-path cite in an ADR/KB or commit/PR body.
+
 ## Writing docs
 
 Before writing:

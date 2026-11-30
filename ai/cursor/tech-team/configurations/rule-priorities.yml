@@ -62,6 +62,15 @@ rule_defaults:
     post_action: true
     tags: [documentation, research, mcp-broker]
 
+  # Product hygiene — orchestration crumbs out of product trees (advisory;
+  # agent SHOULD; gates/hooks stay advisory — may bump strict later = agent MUST)
+  no-plan-crumbs:
+    priority: 650
+    enforcement: advisory
+    pre_action: true
+    post_action: true
+    tags: [hygiene, orchestration, product, advisory]
+
   # Mode selection - important for agent behavior
   mode-auto-selection:
     priority: 600

@@ -154,6 +154,9 @@ gates:
       5. Broken imports (new imports without dependencies)
       6. Debug artifacts (console.log, debugger statements, test code)
       7. Security issues (exposed secrets, SQL injection, XSS vectors)
+      8. Orchestration crumbs in product paths (Phase N:, Group A, CRO pass,
+         .cursor/docs/plans breadcrumbs) — load skill no-plan-crumbs; skip
+         allowlisted .cursor/docs/plans and ~/ai-brain paths
 
       For each issue found, return:
         severity: blocking | advisory
@@ -161,6 +164,31 @@ gates:
         description: <what's wrong>
         suggested_fix: <how to fix>
     pass_criteria: "No blocking issues found"
+    failure_pattern: null
+
+  - id: plan_crumbs_check
+    when: pre_write
+    blocking: false
+    description: "Advisory scan for orchestration breadcrumbs in product trees"
+    applies_to:
+      - "**/src/**"
+      - "**/lib/**"
+      - "**/app/**"
+      - "**/packages/**"
+      - "**/*.{ts,tsx,js,jsx,mjs,py,go,rs,java,kt,rb,php,c,cpp,h,hpp}"
+    excludes:
+      - "**/.cursor/docs/plans/**"
+      - "**/.cursor/docs/reviews/**"
+      - "**/.cursor/docs/runbooks/**"
+      - "**/.cursor/docs/bugs/**"
+      - "**/.cursor/docs/decisions/**"
+      - "**/ai-brain/**"
+    check_protocol: |
+      Load skill no-plan-crumbs. Scan staged/generated product diffs for shaped
+      orchestration tokens only (Phase N:, CRO pass, Group A-Z, plan-path
+      breadcrumbs). Do not bare-grep phase|group|shard. Report advisory hits;
+      never block write. Exclude plans and brain paths.
+    pass_criteria: "Advisory only — always non-blocking"
     failure_pattern: null
 
   # ═══════════════════════════════════════════════════════════════════════════
