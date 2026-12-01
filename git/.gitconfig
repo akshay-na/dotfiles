@@ -85,6 +85,7 @@
   autocrlf            = input # Don't convert line endings when checking out files
   eol                 = lf    # Normalize line endings to LF (Unix style)
   whitespace          = trailing-space,space-before-tab # Ignore whitespace changes
+  pager               = delta # Use delta as the default pager
 
 [credential]
   helper = cache --timeout = 3600  # Cache credentials for 1 hour
