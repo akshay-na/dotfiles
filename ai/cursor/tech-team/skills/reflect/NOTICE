@@ -1,0 +1,8 @@
+Third-party skill: reflect
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/reflect
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/reflect/
+Org scope: encode session lessons → project-local skill / pack edit only after named approve; DMI.
+Intake: 2026-12-01 (P6a D-meta lean org-native)
+Pin: 2f87c854fe3e2fcda44ca86b46ede35aad3c46b7

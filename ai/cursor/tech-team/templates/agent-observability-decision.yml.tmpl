@@ -1,0 +1,92 @@
+# agent-observability-decision.yml.tmpl — decision audit entry + examples
+# Skill: skills/agent-observability/SKILL.md
+# Config: configurations/agent-observability.yml (decision_types enum + rules)
+#
+# Fill placeholders; write via brain-memory-kb (mode: memory).
+# Orchestration-extended types (dispatch … loop_partial) MUST set rationale +
+# alternatives_considered. intra_role_fanout SHOULD also set instance_count,
+# partition_basis, disjoint_groups.
+
+# --- Decision audit entry ---
+---
+entity_name: session.current.decision.{task_id}.{decision_id}
+namespace: session.current
+category: decision
+status: accepted
+tags: [observability, decision-audit, {agent}]
+created_at: ISO-8601
+task_id: string
+decision_id: string
+agent: string
+decision_type: routing | strategy | escalation | override | dispatch | specialist_escalation | folder_resolution | fallback | cleanup_audit | intra_role_fanout | loop_partial
+decision: string
+rationale: string
+alternatives_considered: string[]
+context_summary: string
+# optional for intra_role_fanout
+instance_count: number
+partition_basis: path-prefix | module | service | single | string
+disjoint_groups: string[]
+---
+
+# Body: full decision description and reasoning.
+
+# --- Brief examples (orchestration-extended types) ---
+
+# dispatch — rationale + alternatives_considered required
+# decision_type: dispatch
+# decision: "Fan out implementation phase to dev-backend + dev-frontend"
+# rationale: "Isolated backends and SPA; pipelines allow parallel tracks"
+# alternatives_considered: ["single senior-dev sequential", "phased serial by area"]
+
+# specialist_escalation
+# decision_type: specialist_escalation
+# decision: "Escalate to vp-architecture after L2 complexity threshold"
+# rationale: "Cross-service boundary change detected in diff scope"
+# alternatives_considered: ["staff-engineer", "narrow scope and continue with tech-lead"]
+
+# folder_resolution
+# decision_type: folder_resolution
+# decision: "Split workspace into two folder-root subtasks after discover/classify"
+# rationale: "Paths map cleanly to disjoint repo roots without overlap"
+# alternatives_considered: ["single task serial", "ask_user for ambiguity"]
+
+# fallback
+# decision_type: fallback
+# decision: "Route to senior-dev; no dev-*/reviewer-*/qa-*/sme-*/devops in target repo"
+# rationale: "Task requires execution; project team absent"
+# alternatives_considered: ["vp-onboarding bootstrap", "block task until team exists"]
+
+# cleanup_audit
+# decision_type: cleanup_audit
+# decision: "vp-onboarding cleanup removed legacy stubs; audited paths"
+# rationale: "Post-migration orphan agent files conflicting with routing"
+# alternatives_considered: ["manual delete list", "deferred cleanup"]
+
+# intra_role_fanout (+ instance fields)
+# decision_type: intra_role_fanout
+# decision: "Spawn dev-frontend#1/#2/#3 via path-prefix partitions"
+# rationale: "Parallel UI work with disjoint path ownership"
+# alternatives_considered: ["single dev-frontend", "serial by folder"]
+# instance_count: 3
+# partition_basis: path-prefix
+# disjoint_groups: ["src/views/a/**", "src/views/b/**", "src/views/c/**"]
+
+# loop_partial
+# decision_type: loop_partial
+# decision: "Loop entered with qa-* missing"
+# rationale: "reviewer-backend present; no qa-unit in repo"
+# alternatives_considered: ["invoke vp-onboarding for qa-unit", "proceed with reviewer-only"]
+
+# routing (task classified)
+# decision_type: routing
+# decision: "Classified as 'feature'"
+# rationale: "Signals matched: implement, create, new functionality"
+# alternatives_considered: ["bug-fix", "refactor"]
+
+# override
+# decision_type: override
+# decision: "Used vp-architecture instead of senior-dev"
+# rationale: "Complex distributed system design requires architecture expertise"
+# alternatives_considered: ["senior-dev", "staff-engineer"]
+# context_summary: "Task involves new microservice with cross-service data flow"

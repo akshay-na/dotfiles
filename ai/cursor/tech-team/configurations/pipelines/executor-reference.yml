@@ -1,0 +1,186 @@
+# pipeline-executor encyclopedia (schema + protocols)
+# Skill ops API: skills/pipeline-executor/SKILL.md
+# Runbook: docs/runbooks/pipeline-executor.md
+# Stage templates: configurations/pipelines/{name}.yml — do not duplicate here
+
+schema_version: 1
+name: executor-reference
+description: Canonical field/protocol reference for pipeline-executor consumers
+
+pipeline_schema:
+  required: [name, description, version, stages]
+  optional: [max_retries]
+  defaults:
+    max_retries: 5
+  stages:
+    required: [id, agent, mode, description]
+    optional:
+      - inputs
+      - outputs
+      - condition
+      - requires_approval
+      - timeout_minutes
+      - retry
+      - rollback
+      - skill
+      - feedback_loop
+      - execution_mode
+      - execution_gate
+      - fanout_policy
+      - partition_basis
+      - instance_cap
+      - merge_contract_id
+      - determinism_key
+      - dispatch_mode
+      - payload_budget
+      - result_ref_required
+      - caveman_level
+    defaults:
+      requires_approval: false
+      timeout_minutes: 30
+    enums:
+      mode: [plan, agent]
+      retry.backoff: [exponential, linear, fixed]
+      rollback.strategy: [git_revert, file_restore, memory_cleanup, manual]
+
+validation_rules:
+  stage_ids:
+    - unique within pipeline
+    - pattern: ^[a-z][a-z0-9_]*$
+  input_references:
+    - each input must match an output from a prior stage
+    - first stage may only use initial_inputs
+  mode_restrictions: >
+    Org agents (cto, vp-*, ciso, staff-engineer, sre-lead) typically mode: plan;
+    tech-lead and code-reviewer use mode: agent; cto may use agent for orchestration.
+  retry_config:
+    max_attempts: {min: 1, max: 10, default: 3}
+    initial_delay_seconds: {min: 1, max: 300}
+    delay_cap_seconds: 300
+  agent_resolution:
+    org: ~/.cursor/agents/{agent}.md
+    project: "{repo}/.cursor/agents/{agent}.md"
+  load_errors:
+    missing_pipeline: "Pipeline '{name}' not found"
+    invalid_yaml: "Invalid YAML in pipeline '{name}'"
+    missing_agent: "Agent '{agent}' not found for stage '{id}'"
+
+conditions:
+  bind_vars:
+    complexity: {type: string, values: [low, medium, high], source: task_classification}
+    task_type: {type: string, source: task_classification}
+    tags: {type: string[], source: task_metadata}
+    always_include: {type: string[], source: routing}
+    stage_outputs: {type: object, source: prior_stages, keyed_by: stage_id}
+  operators:
+    comparison: ["==", "!=", in, "not in"]
+    logical: [and, or, not]
+  examples:
+    - "complexity == 'high'"
+    - "task_type == 'security'"
+    - "'ciso' in always_include"
+    - "complexity in ['high', 'medium']"
+    - "task_type == 'feature' and complexity == 'high'"
+    - "stage_outputs.architecture_review.risks_identified > 0"
+
+retry:
+  retryable_errors: [timeout, transient_error, partial_failure]
+  non_retryable_errors: [validation_error, user_abort, security_violation]
+  backoff_formulas:
+    exponential: "initial_delay * 2^(n-1)"
+    linear: "initial_delay * n"
+    fixed: "initial_delay"
+
+rollback:
+  strategies:
+    git_revert: "Find commits mentioning task_id+stage_id; create revert commit"
+    file_restore: "Restore from session.current/backup-{task_id}-{stage_id}/"
+    memory_cleanup: "Delete stage artifacts; update task state"
+    manual: "Surface rollback.description; await user ack"
+  execution_order: reverse_completed_with_rollback_declared
+  state_fields: [triggered_by, trigger_error, stages_to_rollback, rollback_results, overall_status, completed_at]
+
+approval:
+  proceed_tokens: [proceed, yes, continue]
+  abort_tokens: [abort, cancel, "no"]
+  on_abort: [mark_cancelled, record_abort_stage, offer_rollback_if_state_mutated]
+
+modes:
+  plan:
+    allowed: [read_files, search, query_memory, recommend]
+    forbidden: [write_files, shell, modify_memory]
+  agent:
+    allowed: [read, write_files, shell, modify_memory, spawn_project_agents_via_tech_lead]
+
+artifacts:
+  path_template: "session.current/artifact-{task_id}-{stage_id}.md"
+  frontmatter_keys:
+    - entity_name
+    - namespace
+    - category
+    - task_id
+    - stage_id
+    - agent
+    - status
+    - summary
+    - output_keys
+    - token_count
+    - created_at
+    - tags
+  token_limits:
+    per_artifact: 500
+    per_stage_inputs_total: 1500
+  truncation: [keep_summary, keep_recent, truncate_middle, add_marker]
+
+pipeline_state_machine:
+  states: [initializing, running, waiting, retrying, rolling_back, success, failed, cancelled]
+  transitions:
+    - [initializing, running]
+    - [running, waiting]
+    - [waiting, running]
+    - [waiting, cancelled]
+    - [running, retrying]
+    - [retrying, running]
+    - [retrying, rolling_back]
+    - [running, rolling_back]
+    - [rolling_back, failed]
+    - [running, success]
+
+feedback_loop:
+  # Body owned by skills/cross-stage-feedback/SKILL.md — fields only here
+  stage_fields:
+    target_stage: string
+    max_iterations: {type: number, default: 2}
+    feedback_format: structured
+  constraints:
+    - never_bypass_requires_approval
+    - source_mode_plan_target_mode_agent
+    - security_related_max_iterations_1
+  review_output_key: feedback_items
+  feedback_item_severity: [blocking, advisory, informational]
+  actions_from_skill: [re_implement, escalate, accept]
+
+session_paths:
+  task_state: "session.current/task-{task_id}.md"
+  artifacts: "session.current/artifact-{task_id}-{stage}.md"
+  metrics: "session.current/metrics-{task_id}.md"
+  dead_letters: "session.current/dead-letter-{task_id}.md"
+  backups: "session.current/backup-{task_id}-{stage_id}/"
+
+integrations:
+  task_orchestration: skills/task-orchestration/SKILL.md
+  dev_reviewer_qa_loop: skills/dev-reviewer-qa-loop/SKILL.md
+  cross_stage_feedback: skills/cross-stage-feedback/SKILL.md
+  rule_enforcement: skills/rule-enforcement/SKILL.md
+  parallel_dispatch: skills/parallel-dispatch/SKILL.md
+  agent_observability: skills/agent-observability/SKILL.md
+  closed_loop_execution: skills/closed-loop-execution/SKILL.md
+  stage_templates_glob: configurations/pipelines/*.yml
+
+errors:
+  Pipeline not found: check configurations/pipelines/
+  Agent not found: run vp-onboarding for project agents
+  Input artifact missing: check prior stage outputs
+  Condition parse error: see conditions section
+  Timeout: raise timeout_minutes or split stage
+  Rollback failed: manual intervention

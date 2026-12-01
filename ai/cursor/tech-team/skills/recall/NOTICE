@@ -1,0 +1,6 @@
+Third-party skill: recall
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/recall
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/recall/
+Intake: 2026-12-01 (P3a batch2 thin leaf)

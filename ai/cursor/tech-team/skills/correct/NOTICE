@@ -1,0 +1,8 @@
+Third-party skill: correct
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/correct
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/correct/
+Org scope: route recurring mistakes → lint/tests/rule-enforcement; not free-form rewrite bot; DMI.
+Intake: 2026-12-01 (P6a D-meta lean org-native)
+Pin: 2f87c854fe3e2fcda44ca86b46ede35aad3c46b7

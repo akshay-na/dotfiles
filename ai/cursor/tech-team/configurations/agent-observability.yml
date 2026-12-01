@@ -1,0 +1,289 @@
+# agent-observability.yml — decision types, field lists, namespaces, capture points
+# Skill: skills/agent-observability/SKILL.md
+# Templates:
+#   templates/agent-observability-metric.yml.tmpl
+#   templates/agent-observability-decision.yml.tmpl
+# Align required field lists with verification-gates.yml → swarm_orchestration.*
+
+schema_version: 1
+
+namespaces:
+  session_metrics: session.current/
+  session_decisions: session.current/
+  promoted_metrics: ~/ai-brain/projects/{project_name}/metrics/
+  promoted_metric_file: metric-{task_id}-{date}.md
+  metrics_index: ~/ai-brain/projects/{project_name}/metrics/_index.md
+  strategy_effectiveness: ~/ai-brain/projects/{project_name}/metrics/strategy-effectiveness.md
+  orchestration_root: ~/ai-brain/org/global/orchestration/
+  dispatch_audit: ~/ai-brain/org/global/orchestration/dispatch-audit.md
+  floor_violations: ~/ai-brain/org/global/orchestration/floor-violations.md
+  floor_compliance_weekly: ~/ai-brain/org/global/orchestration/floor-compliance-weekly.md
+  subagent_audit_jsonl: ~/ai-brain/org/global/orchestration/subagent-audit-log.jsonl
+  brain_audit_ledger: ~/ai-brain/projects/<slug>/.meta/brain-audit-log.jsonl
+  brain_audit_fallback: ~/ai-brain/org/global/orchestration/brain-audit-log.jsonl
+  brain_efficiency_audit: ~/ai-brain/org/global/orchestration/brain-efficiency-audit.md
+  brain_stale_traps: ~/ai-brain/org/global/orchestration/brain-stale-traps.md
+  memory_demotion_audit: ~/ai-brain/org/global/orchestration/memory-demotion-audit.md
+  hook_telemetry_events: ~/.cursor/logs/telemetry/events.jsonl
+  # brain-memory-kb storage: write/read/list under session.current/ then promote
+
+decision_types:
+  routing:
+    when: Task classification and pipeline selection
+  strategy:
+    when: Retry or recovery strategy selection
+  escalation:
+    when: Escalation to human or senior agent
+  override:
+    when: Deviation from routing table recommendation
+  dispatch:
+    when: L1 → L2 phase fan-out (which agents run per phase)
+    require_rationale_and_alternatives: true
+  specialist_escalation:
+    when: L2 → L3 auto-escalation when specialist thresholds hit
+    require_rationale_and_alternatives: true
+  folder_resolution:
+    when: Multi-folder workspace split (which folders / subtasks)
+    require_rationale_and_alternatives: true
+  fallback:
+    when: No project team matched → fallback executor (e.g. senior-dev)
+    require_rationale_and_alternatives: true
+  cleanup_audit:
+    when: vp-onboarding legacy-delete / cleanup outcome
+    require_rationale_and_alternatives: true
+  intra_role_fanout:
+    when: L3 → L4 N-instance horizontal fan-out within one role
+    require_rationale_and_alternatives: true
+    should_include: [instance_count, partition_basis, disjoint_groups]
+  loop_partial:
+    when: "Implementation loop degraded: missing reviewer-* or qa-*"
+    require_rationale_and_alternatives: true
+
+orchestration_extended_types:
+  - dispatch
+  - specialist_escalation
+  - folder_resolution
+  - fallback
+  - cleanup_audit
+  - intra_role_fanout
+  - loop_partial
+
+metric_fields:
+  required:
+    - task_id
+    - task_type
+    - pipeline
+    - target_repo
+    - stages_executed
+    - total_duration_ms
+    - total_retries
+    - final_outcome
+  optional:
+    - decision_trail
+    - feedback_loops
+  stages_executed_item:
+    - stage_id
+    - agent
+    - started_at
+    - completed_at
+    - duration_ms
+    - outcome
+    - retry_count
+    - token_estimate
+
+decision_fields:
+  required:
+    - task_id
+    - decision_id
+    - agent
+    - decision_type
+    - decision
+    - rationale
+  optional:
+    - alternatives_considered
+    - context_summary
+    - instance_count
+    - partition_basis
+    - disjoint_groups
+
+subagent_audit:
+  fail_closed_entrypoints: [cto, tech-lead, code-reviewer]
+  required_fields:
+    - trace_id
+    - task_id
+    - dispatch_id
+    - agent_run_id
+    - parent_agent
+    - target_agent
+    - dispatch_level
+    - pipeline
+    - stage_id
+    - workspace_root
+    - event_type
+    - event_outcome
+    - attempt
+  event_types:
+    - dispatch
+    - started
+    - heartbeat
+    - completed
+    - failed
+    - timeout
+    - retry
+    - fallback
+    - protocol_malformed
+    - protocol_secret_redaction
+  event_outcomes: [success, failed, blocked, degraded]
+  dispatch_levels: [L1, L2, L3, L4]
+
+coordinator_turn_metrics:
+  - name: delegation_count
+    type: number
+    meaning: Direct Task dispatches this coordinator turn
+  - name: delegation_floor_met
+    type: boolean
+    meaning: true when floor satisfied (else below_floor_justification required)
+  - name: below_floor_justification
+    type: object | null
+    meaning: Structured block when below floor
+  - name: inline_work_detected
+    type: boolean
+    meaning: true if substantive inline work instead of Task (violation)
+  - name: brain_writes_count
+    type: number
+    meaning: Durable ~/ai-brain/ touch-writes this turn (convention-only)
+  - name: parallel_vs_serial_ratio
+    type: number
+    meaning: Parallel vs serial-forced sibling dispatches
+  - name: effective_delegation_tree_size
+    type: number
+    meaning: Coordinator + descendants through completed Tasks
+
+brain_audit:
+  # Mirror verification-gates.yml → swarm_orchestration.brain_audit
+  required_fields: [trace_id, task_id, event_type, ladder_depth]
+  event_types:
+    kb_query: After brain-memory-kb lookup (include ladder_depth L0–L3)
+    kb_promote: After promotion
+    kb_demote: After demotion (G2 live — accompany disk demote)
+    session_flag: fresh_eyes, clear_stale_trap, etc.
+    stale_trap: Coordinator triggered stale-trap recovery
+  optional_fields: [dispatch_id, ts, slug, workspace_root]
+  join_rule: "≥1 task_id must appear in ≥2 ledger events (typically kb_query + kb_demote)"
+
+promotion:
+  triggers:
+    - pipeline_completes: Promote task metrics
+    - user_requests_report: Promote and aggregate
+    - session_ends: Flush all pending metrics
+  entity_name_metric: session.current.metric.{task_id}
+  entity_name_decision: session.current.decision.{task_id}.{decision_id}
+
+capture_points:
+  - event: Task classified
+    capture: [task_type, signals_matched, confidence]
+    when: After orchestrator classifies
+  - event: Agent selected
+    capture: [agent, reason]
+    when: After routing decision
+  - event: Stage started
+    capture: [stage_id, agent, timestamp]
+    when: Before stage execution
+  - event: Stage completed
+    capture: [duration, outcome, retry_count, tokens]
+    when: After stage finishes
+  - event: Retry triggered
+    capture: [failure_pattern, strategy, retry_number]
+    when: When retry loop fires
+  - event: Dead letter
+    capture: [error_context, strategies_attempted]
+    when: When retries exhausted
+  - event: Pipeline complete
+    capture: [total_duration, total_retries, final_outcome]
+    when: After all stages done
+  - event: Override made
+    capture: [what, why, alternatives]
+    when: When agent overrides routing
+  - event: Specialist escalated
+    capture: [parent_agent, escalation_trigger, dispatch_level]
+    when: After auto-escalation fires
+  - event: Intra-role fan-out spawned
+    capture: [parent_agent, instance_id, partition_basis, dispatch_level]
+    when: Per-instance dispatch
+  - event: Serial dispatch
+    capture: [target_agent, parallelism_decision]
+    when: When parallelize-by-default overridden
+  - event: Subagent dispatch
+    capture: [trace_id, dispatch_id, parent_agent, target_agent, event_type]
+    when: Immediately before subagent invocation
+  - event: Coordinator turn closes
+    capture: [delegation_count, delegation_floor_met, below_floor_justification, inline_work_detected, brain_writes_count, parallel_vs_serial_ratio, effective_delegation_tree_size]
+    when: End of coordinator turn
+  - event: Subagent started/completed
+    capture: [agent_run_id, event_type, event_outcome, duration_ms]
+    when: At lifecycle transitions
+  - event: Subagent timeout/retry
+    capture: [event_type, attempt, error_code]
+    when: On timeout/retry handling
+  - event: Protocol degraded path
+    capture: [event_type, event_outcome]
+    when: When parse contract enforcement degrades
+  - event: Pre-validation complete
+    capture: [gates_run, passed, catches]
+    when: After VALIDATE phase in closed-loop
+  - event: Self-critique finding
+    capture: [category, severity, file]
+    when: During pre-execution-validation self_review
+  - event: Cross-stage feedback
+    capture: [source_stage, target_stage, items, action]
+    when: During pipeline feedback loop
+  - event: Regression check
+    capture: [complexity, skipped, detected, resolved]
+    when: During regression check in closed-loop
+  - event: Strategy execution
+    capture: [pattern_id, strategy, succeeded, attempts]
+    when: After each strategy in closed-loop
+
+orchestration_log_line_min_fields:
+  - task_id
+  - parent_agent
+  - dispatch_level
+  - folder_root
+  - target_agent
+  - instance_id
+  - partition_basis
+  - iteration_n
+  - retry_target
+  - escalation_trigger
+  - parallelism_decision
+
+query_operations:
+  - query_by_date_range
+  - query_by_task_type
+  - query_by_agent
+  - query_by_outcome
+  - aggregate_by_agent
+  - aggregate_by_pattern
+
+report_types: [session, weekly, agent_performance]
+
+integrations:
+  task-orchestration: [routing decisions, pipeline selection, agent routing]
+  pipeline-executor: [stage start/complete, stage metrics, pipeline completion]
+  closed-loop-execution: [retry attempts, strategy selection, dead letter]
+  brain-memory-kb:
+    mode: memory
+    ops: [write, read, list]
+    namespaces: [session.current/, projects/{name}/metrics/]
+
+hook_telemetry:
+  complementary: true
+  cite_by_ref: ~/.cursor/logs/telemetry/events.jsonl
+  do_not_duplicate_into_brain: true
+  runbook: docs/runbooks/telemetry-pipeline.md
+
+# Runtime delegation audit ≠ git hooks (hooks cannot see Task graphs).
+# Gitleaks pre-push scans commit ranges — not staged-only.
+git_hooks_note: >
+  Pre-commit/pre-push validate repo files only. Runtime delegation audit
+  (dispatch-audit.md, floor-violations.md) is session convention.

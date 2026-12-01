@@ -1,0 +1,110 @@
+version: 1
+# Detailed checklists + I/O contracts for skills/pre-execution-validation.
+# Gate identity / applies_to / check_command live in verification-gates.yml (source of truth).
+
+skill: pre-execution-validation
+verification_gates_path: configurations/verification-gates.yml
+verification_gates_local: .cursor/configurations/verification-gates-local.yml
+
+input_contract:
+  required: [generated_output, target_files, task_type, task_id]
+  optional:
+    complexity: { default: medium }  # low | medium | high
+    skip_gates: []                   # gate ids to omit
+  pre_checks:
+    - task_id matches ^task-[a-z0-9]{6}-[a-z0-9-]+$
+    - task_type in [bug_fix, feature, refactor, security, config_change]
+    - target_files is not empty
+
+output_contract:
+  required: [passed, gates_checked]
+  optional: [violations, auto_fixed, warnings]
+  post_checks:
+    - gates_checked is not empty
+    - if any violation.severity == blocking then passed is false
+
+gate_order:
+  - syntax_check
+  - import_check
+  - schema_check
+  - self_review
+
+gate_checklists:
+  syntax_check:
+    for_each_target_file:
+      - resolve extension → verification-gates check_command.by_extension
+      - resolve {detected_command} via verification-gates.runtime_detection
+      - run against generated_output (not disk)
+      - exit_code != 0 → blocking violation (parse line/column when present)
+
+  import_check:
+    for_each_target_file:
+      - parse imports from generated_output
+      - resolve: node_modules / package.json deps / relative path exists
+      - unresolved → blocking; suggested_fix install or create file
+
+  schema_check:
+    for_each_config_target:
+      - identify schema from filename pattern (tsconfig, package.json, pipeline.yml, …)
+      - parse JSON/YAML from generated_output
+      - validate required structure; field-path violations → blocking
+
+  self_review:
+    severity_rule: blocking if security/broken-import/empty-catch; else advisory
+    checklist:
+      - unintended changes outside task scope
+      - missing error handling (empty catch, unhandled promises)
+      - hardcoded credentials / URLs / magic numbers
+      - incomplete impl (TODO, placeholders)
+      - broken imports (new import without dependency)
+      - debug artifacts (console.log, debugger, commented-out blocks)
+      - security quick check (secrets, unvalidated input, injection vectors)
+    issue_fields: [severity, category, file, line, description, suggested_fix]
+
+violation_schema:
+  gate_id: string
+  severity: [blocking, advisory]
+  file: string
+  line: "number | null"
+  column: "number | null"
+  description: string
+  suggested_fix: string
+  auto_fixable: boolean
+
+runtime_detection_notes:
+  # Full source order + fallbacks: verification-gates.yml → runtime_detection
+  resolve_detected_command:
+    - walk runtime_detection.sources in order
+    - else fallback_commands[gate_type_extension]
+    - else skip gate with warning
+
+error_handling:
+  gate_config_missing:
+    fallback: syntax_check only
+    log: "Warning: verification-gates.yml not found, using defaults"
+  command_not_available:
+    fallback: skip gate + warning
+    log: "Warning: {command} not available, skipping {gate_id}"
+  timeout:
+    threshold_seconds: 30
+    fallback: advisory violation; continue
+    log: "Warning: {gate_id} timed out, treating as advisory"
+  parse_error:
+    fallback: fail validation (blocking)
+    log: "Error: Cannot parse generated output: {details}"
+
+closed_loop:
+  phase: VALIDATE  # GENERATE → VALIDATE → EXECUTE | ANALYZE
+  on_pass: EXECUTE
+  on_fail:
+    route_to: ANALYZE
+    error_context: [source: pre_validation, violations, gate_results]
+
+metrics:
+  per_validation: [task_id, gates_run, gates_passed, gates_failed, blocking_violations, advisory_violations, auto_fixed, total_duration_ms, passed]
+  per_gate: [gate_id, duration_ms, status, violations_count]  # status: passed|failed|skipped
+
+logging:
+  - "[pre-validation] task={task_id} phase=start gates={count}"
+  - "[pre-validation] task={task_id} gate={gate_id} status={status} violations={count} duration_ms={ms}"
+  - "[pre-validation] task={task_id} phase=complete passed={passed} blocking={count} advisory={count}"

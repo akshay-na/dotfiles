@@ -1,0 +1,175 @@
+Third-party skills: principles (merged from principle-* leaves)
+Upstream root: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/
+Intake: 2026-12-01 (merged principles leaf)
+
+Per-principle attribution (preserved from deleted leaves):
+Third-party skill: principle-attack-the-premise
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-attack-the-premise
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-attack-the-premise.md
+Intake: 2026-12-01 (P2a batch1 thin leaf)
+
+Third-party skill: principle-boundary-discipline
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-boundary-discipline
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-boundary-discipline.md
+Intake: 2026-12-01 (P2a batch1 thin leaf)
+
+Third-party skill: principle-build-the-lever
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-build-the-lever
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-build-the-lever.md
+Intake: 2026-12-01 (P2a batch1 thin leaf)
+
+Third-party skill: principle-encode-lessons-in-structure
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-encode-lessons-in-structure
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-encode-lessons-in-structure.md
+Intake: 2026-12-01 (P2a batch1 thin leaf)
+
+Third-party skill: principle-exhaust-the-design-space
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-exhaust-the-design-space
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-exhaust-the-design-space.md
+Intake: 2026-12-01 (P2a batch2 thin leaf)
+
+Third-party skill: principle-experience-first
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-experience-first
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-experience-first.md
+Intake: 2026-12-01 (P2a batch2 thin leaf)
+
+Third-party skill: principle-explain-the-number
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-explain-the-number
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-explain-the-number.md
+Intake: 2026-12-01 (P2a batch2 thin leaf)
+
+Third-party skill: principle-fix-root-causes
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-fix-root-causes
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-fix-root-causes.md
+Intake: 2026-12-01 (P2a batch2 thin leaf)
+
+Third-party skill: principle-foundational-thinking
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-foundational-thinking
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-foundational-thinking.md
+Intake: 2026-12-01 (P2a batch3 thin leaf)
+
+Third-party skill: principle-guard-the-context-window
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-guard-the-context-window
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-guard-the-context-window.md
+Intake: 2026-12-01 (P2a batch3 thin leaf)
+
+Third-party skill: principle-laziness-protocol
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-laziness-protocol
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-laziness-protocol.md
+Intake: 2026-12-01 (P2a batch3 thin leaf)
+
+Third-party skill: principle-make-operations-idempotent
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-make-operations-idempotent
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-make-operations-idempotent.md
+Intake: 2026-12-01 (P2a batch3 thin leaf)
+
+Third-party skill: principle-migrate-callers-then-delete-legacy-apis
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-migrate-callers-then-delete-legacy-apis
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-migrate-callers-then-delete-legacy-apis.md
+Intake: 2026-12-01 (P2b batch1 thin leaf)
+
+Third-party skill: principle-minimize-reader-load
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-minimize-reader-load
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-minimize-reader-load.md
+Intake: 2026-12-01 (P2b batch1 thin leaf)
+
+Third-party skill: principle-model-the-domain
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-model-the-domain
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-model-the-domain.md
+Intake: 2026-12-01 (P2b batch1 thin leaf)
+
+Third-party skill: principle-never-block-on-the-human
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-never-block-on-the-human
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-never-block-on-the-human.md
+Intake: 2026-12-01 (P2b batch1 thin leaf; cro-005 surgical)
+
+Third-party skill: principle-outcome-oriented-execution
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-outcome-oriented-execution
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-outcome-oriented-execution.md
+Intake: 2026-12-01 (P2b batch2 thin leaf)
+
+Third-party skill: principle-prove-it-works
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-prove-it-works
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-prove-it-works.md
+Intake: 2026-12-01 (P2b batch2 thin leaf)
+
+Third-party skill: principle-redesign-from-first-principles
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-redesign-from-first-principles
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-redesign-from-first-principles.md
+Intake: 2026-12-01 (P2b batch2 thin leaf)
+
+Third-party skill: principle-separate-before-serializing-shared-state
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-separate-before-serializing-shared-state
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-separate-before-serializing-shared-state.md
+Intake: 2026-12-01 (P2b batch2 thin leaf)
+
+Third-party skill: principle-sequence-verifiable-units
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-sequence-verifiable-units
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-sequence-verifiable-units.md
+Intake: 2026-12-01 (P2b batch3 thin leaf)
+
+Third-party skill: principle-subtract-before-you-add
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-subtract-before-you-add
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-subtract-before-you-add.md
+Intake: 2026-12-01 (P2b batch3 thin leaf)
+
+Third-party skill: principle-test-behavior-not-implementation
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-test-behavior-not-implementation
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-test-behavior-not-implementation.md
+Intake: 2026-12-01 (P2b batch3 thin leaf)
+
+Third-party skill: principle-type-system-discipline
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/principle-type-system-discipline
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/principles/references/principle-type-system-discipline.md
+Intake: 2026-12-01 (P2b batch3 thin leaf)

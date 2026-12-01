@@ -1,0 +1,140 @@
+# closed-loop-execution — machine ops contract
+# Skill API: skills/closed-loop-execution/SKILL.md
+# Encyclopedia: docs/runbooks/closed-loop-execution.md
+# Pattern catalog: configurations/failure-patterns.yml
+version: 1
+
+loop:
+  phases:
+    - GENERATE
+    - VALIDATE
+    - EXECUTE
+    - EVALUATE
+    - ANALYZE
+    - FIX
+    - ESCALATE
+    - DEAD_LETTER
+  # After VALIDATE or EVALUATE failure → ANALYZE → FIX → GENERATE (never re-enter VALIDATE alone)
+  post_fix_reentry: GENERATE
+  terminal_statuses: [success, failed, escalated]
+
+caps:
+  max_retries_default: 3
+  # effective = min(input.max_retries, pattern.max_auto_retries) when pattern sets max_auto_retries
+  confidence_floor: 0.3
+  confidence_bands:
+    high: 0.7
+    medium: 0.5
+    low: 0.3
+  same_error:
+    # Identical retry forbidden when all true
+    min_same_pattern_hits: 2
+    require_same_strategy: true
+    token_overlap_min: 0.8
+  fallback_strategy: analyze_then_fix
+  universal_strategy_fallbacks:
+    - context_expand
+    - analyze_then_fix
+  non_retryable_patterns:
+    - permission-error
+    - merge-conflict
+    - git-error
+  non_retryable_conditions:
+    - user_aborted
+    - security_violation
+
+strategies:
+  # Step detail + examples: docs/runbooks/closed-loop-execution.md
+  # Signal → strategy mapping: configurations/failure-patterns.yml
+  ids:
+    - auto_fix
+    - context_expand
+    - analyze_then_fix
+    - dependency_check
+    - retry_with_backoff
+    - escalate
+
+validate:
+  skill: pre-execution-validation
+  on_fail: ANALYZE
+  metrics_keys:
+    - pre_validation_runs
+    - pre_validation_passed
+    - pre_validation_catches
+    - gates_run
+    - duration_ms
+
+evaluate:
+  # Defaults by task_type also summarized under failure-patterns.yml success criteria
+  check_types:
+    - lint_check
+    - type_check
+    - test_check
+    - build_check
+    - custom_check
+  default_success_criteria_by_task_type:
+    bug_fix: [error_resolved, tests_pass, lint_clean]
+    feature: [feature_works, tests_pass, lint_clean, no_regressions]
+    refactor: [behavior_unchanged, tests_pass, lint_clean, quality_improved]
+    security: [vulnerability_resolved, security_tests_pass, ciso_review]
+    config_change: [config_valid, tool_loads]
+
+regression_detection:
+  default_enabled_for_complexity: [medium, high]
+  project_override: .cursor/configurations/verification-gates-local.yml
+  baseline_path_template: "session.current/baseline-{task_id}.md"
+  on_regression:
+    pattern_id: regression-detected
+    strategy: context_expand
+  search_depth_default: 2
+
+attempt_tracking:
+  path_template: "session.current/attempts-{task_id}.md"
+  fields:
+    - attempt
+    - timestamp
+    - action
+    - result
+    - error
+    - pattern_matched
+    - strategy_used
+    - duration_ms
+    - files_modified
+
+dead_letter:
+  path_template: "session.current/dead-letter-{task_id}.md"
+  aggregation:
+    similar_search: "session.current/dead-letter-*.md"
+    signature_format: "{pattern_id}:{extension}:{error_type_hash}"
+    pattern_learning_min_similar: 3
+    pattern_learning_max_confidence: 0.5
+  blocked_reasons:
+    - retry_budget_exhausted
+    - unrecoverable_error
+
+pipeline_integration:
+  # Stage retry (pipeline-executor) is outer; this skill retries are inner
+  exhaust_internal_before_stage_retry: true
+  skill_id: closed-loop-execution
+
+degradation:
+  pattern_file_missing:
+    fallback: hardcoded_default_patterns
+  no_pattern_match:
+    fallback_strategy: analyze_then_fix
+  strategy_execution_fails:
+    fallback: next_strategy_or_escalate
+  memory_write_fails:
+    fallback: continue_with_warning
+
+observability:
+  # Emit via skills/agent-observability/SKILL.md — do not duplicate metric schemas here
+  log_prefix: "[closed-loop]"
+  xref: skills/agent-observability/SKILL.md
+
+xrefs:
+  skill: skills/closed-loop-execution/SKILL.md
+  runbook: docs/runbooks/closed-loop-execution.md
+  failure_patterns: configurations/failure-patterns.yml
+  pre_execution_validation: skills/pre-execution-validation/SKILL.md
+  agent_observability: skills/agent-observability/SKILL.md

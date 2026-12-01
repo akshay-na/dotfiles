@@ -1,0 +1,127 @@
+# agent-observability-metric.yml.tmpl — per-task metric + related schemas
+# Skill: skills/agent-observability/SKILL.md
+# Config: configurations/agent-observability.yml
+#
+# Fill placeholders; write via brain-memory-kb (mode: memory).
+# Never put secrets / raw prompts in token_estimate or body fields.
+
+# --- Per-task metric entry ---
+---
+entity_name: session.current.metric.{task_id}
+namespace: session.current
+category: metric
+status: accepted
+tags: [observability, task-tracking, {task_type}]
+created_at: ISO-8601
+updated_at: ISO-8601
+task_id: string
+task_type: string
+pipeline: string
+target_repo: string
+stages_executed:
+  - stage_id: string
+    agent: string
+    started_at: ISO-8601
+    completed_at: ISO-8601
+    duration_ms: number
+    outcome: success | failed | skipped
+    retry_count: number
+    token_estimate:
+      input: number
+      output: number
+    # optional feedback-loop stage fields
+    validation_passed: boolean | null
+    validation_catches: string[] | null
+    feedback_items_produced: number | null
+    feedback_loop_triggered: boolean | null
+total_duration_ms: number
+total_retries: number
+final_outcome: success | failed | dead_letter | cancelled
+decision_trail: []  # refs to decision entries
+# optional pipeline-complete aggregates
+feedback_loops:
+  pre_validation_runs: number
+  pre_validation_catches: number
+  cross_stage_iterations: number
+  regression_checks: number
+  regressions_found: number
+---
+
+# Body: summary of task execution. Key decisions and outcomes.
+
+# --- Subagent / swarm audit entry (log_subagent_audit) ---
+# Fail-closed required fields for cto / tech-lead / code-reviewer:
+#   see configurations/agent-observability.yml → subagent_audit.required_fields
+#   (mirrors verification-gates.yml → swarm_orchestration.subagent_audit)
+---
+entity_name: org.global.orchestration.audit.{trace_id}.{dispatch_id}
+namespace: org.global.orchestration
+category: audit
+status: accepted
+tags: [observability, swarm, subagent-audit, {parent_agent}, {target_agent}]
+created_at: ISO-8601
+trace_id: string
+task_id: string
+parent_task_id: string | null
+dispatch_id: string
+agent_run_id: string
+parent_agent: string
+target_agent: string
+dispatch_level: L1 | L2 | L3 | L4
+pipeline: string
+stage_id: string
+workspace_root: string
+event_type: dispatch | started | heartbeat | completed | failed | timeout | retry | fallback | protocol_malformed | protocol_secret_redaction
+event_outcome: success | failed | blocked | degraded
+attempt: number
+duration_ms: number | null
+token_estimate:
+  input: number
+  output: number
+parallelism_decision: parallel | serial+blocker:<reason>
+error_code: string | null
+error_summary: string | null
+artifact_ref: string | null
+---
+
+# Body: compact lifecycle event payload for swarm/subagent auditing.
+
+# --- Metrics index (projects/{name}/metrics/_index.md) ---
+---
+entity_name: projects.{name}.metrics._index
+namespace: projects.{name}.metrics
+category: index
+updated_at: ISO-8601
+metrics:
+  - task_id: task-001
+    date: "YYYY-MM-DD"
+    outcome: success
+    pipeline: full-feature
+---
+
+# --- Feedback-loop metric block (embed in metric or session report) ---
+feedback_loop_metrics:
+  pre_validation_runs: number
+  pre_validation_pass_rate: number
+  pre_validation_catches: string[]
+  self_critique_runs: number
+  self_critique_catch_rate: number
+  self_critique_categories: string[]
+  cross_stage_feedback_iterations: number
+  cross_stage_feedback_resolutions: number
+  cross_stage_escalations: number
+  regression_checks_run: number
+  regression_checks_skipped: number
+  regressions_detected: number
+  regressions_auto_fixed: number
+  strategy_effectiveness:
+    per_strategy:
+      - strategy: string
+        uses: number
+        success_rate: number
+        avg_attempts: number
+
+# --- Token estimate heuristic (advisory, not billing) ---
+# input_tokens  ≈ count_words(input_text)  × 1.3
+# output_tokens ≈ count_words(output_text) × 1.3
+# Never log raw prompts/secrets in these fields.

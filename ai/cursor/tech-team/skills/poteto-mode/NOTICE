@@ -1,0 +1,8 @@
+Third-party skill lineage: poteto-mode
+Upstream (historical): https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/poteto-mode
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/poteto-mode/
+Org rewrite: tech-team operator style/playbook layer (not a live plugin dep). DMI true. Does not replace cto / cro-loop / tech-lead / main-chat boundary. Workers: staff-engineer / dev-* only. Autopilot → verify-only + named merge approval. Scripts stubbed.
+Intake: 2026-12-01 (P5 poteto-mode gated Class C); org-native rewrite 2026-12-01
+Pin (attribution only): 2f87c854fe3e2fcda44ca86b46ede35aad3c46b7

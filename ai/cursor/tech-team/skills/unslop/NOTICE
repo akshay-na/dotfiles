@@ -1,0 +1,7 @@
+Third-party skill: unslop
+Upstream: https://github.com/cursor/plugins/tree/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/unslop
+License: MIT
+Copyright (c) Lauren Tan
+Pack path: ai/cursor/tech-team/skills/unslop/
+Org scope: user-invoke prose cleanup; coexist with caveman + entrypoint-personalization; never Task/subagent/envelope traffic.
+Intake: 2026-12-01 (P3a batch3 B-conflict-lite surgical)

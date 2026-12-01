@@ -1,0 +1,6 @@
+Org-authored index skill: pstack-intake
+Purpose: thick map / intake index for vendored pstack skills (not an upstream leaf copy)
+Upstream pstack: https://github.com/cursor/plugins (pstack/) — MIT © 2026 Lauren Tan
+Pack path: ai/cursor/tech-team/skills/pstack-intake/
+Intake docs under references/ may cite MIT upstream attribution; this index body is org-authored
+Intake: 2026-12-01 (plan 2026-11-18-pstack-skills-vendor-intake P1)

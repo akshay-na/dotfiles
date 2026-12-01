@@ -1,0 +1,116 @@
+# Long tables / schemas for task-orchestration skill.
+# Ops API SoT: skills/task-orchestration/SKILL.md
+# Tutorials / examples: docs/runbooks/task-orchestration.md
+version: 1
+
+override_precedence:
+  - explicit_pipeline_directive   # highest — pipeline: / use pipeline:
+  - explicit_agent_list           # @agent mentions
+  - classification_derived        # lowest
+
+state_transitions:
+  - { current: pending, event: classify, next: classified, action: "Store task_type, confidence" }
+  - { current: classified, event: route, next: routed, action: "Store pipeline, agents" }
+  - { current: routed, event: start_stage, next: running, action: "Initialize first stage" }
+  - { current: running, event: stage_complete, next: stage_done, action: "Store stage output" }
+  - { current: stage_done, event: next_stage, next: running, action: "Initialize next stage" }
+  - { current: stage_done, event: all_complete, next: success, action: "Merge outputs, finalize" }
+  - { current: running, event: stage_error, next: failed, action: "Store error, check retries" }
+  - { current: failed, event: retry_available, next: retrying, action: "Increment retry_count" }
+  - { current: retrying, event: retry_start, next: running, action: "Re-execute failed stage" }
+  - { current: failed, event: retries_exhausted, next: dead_letter, action: "Create dead letter entry" }
+  - { current: dead_letter, event: user_requeue, next: pending, action: "Reset state, re-classify" }
+  - { current: "*", event: user_cancel, next: cancelled, action: "Store cancellation reason" }
+
+retry_policy:
+  max_retries: 3
+  backoff:
+    type: exponential
+    base_ms: 1000
+    max_ms: 30000
+  retry_conditions:
+    - timeout
+    - transient_error
+    - partial_failure
+  no_retry:
+    - validation_error
+    - user_abort
+    - security_violation
+
+task_file:
+  location: "session.current/ via brain-memory-kb mode:memory"
+  naming: "task-{short_id}-{slug}.md"  # short_id = 6 alnum
+  frontmatter_fields:
+    - entity_name
+    - namespace
+    - category
+    - task_id
+    - task_type
+    - pipeline
+    - current_stage
+    - state
+    - agents_used
+    - stages_completed
+    - stages_remaining
+    - retry_count
+    - max_retries
+    - started_at
+    - updated_at
+    - tags
+    - status
+  body_sections:
+    - "Task Description"
+    - "Stage Outputs (per completed stage)"
+
+dead_letter_file:
+  location: "session.current/dead-letter-{task_id}.md"
+  frontmatter_fields:
+    - entity_name
+    - namespace
+    - category
+    - original_task_id
+    - failed_stage
+    - retry_count
+    - failure_chain
+    - strategies_attempted
+    - tags
+    - status
+    - created_at
+  body_sections:
+    - "Original Task"
+    - "Failure Analysis"
+    - "Error Chain"
+    - "Agent Outputs"
+    - "Recovery Options"
+    - "Re-queue"
+
+classification_example:
+  task_type: feature
+  confidence: 0.85
+  matched_signals: ["add", "implement", "new"]
+  secondary_types:
+    - { type: security, confidence: 0.4, matched_signals: ["auth"] }
+  compound_rule_applied: ["feature", "security"]
+
+routing_example:
+  pipeline: full-feature
+  agents: [cto, senior-dev, ciso]
+  requires_plan: true
+  complexity: high
+  routing_reason: "Compound rule applied: feature + security"
+
+cto_phase_dag_parallel_safety:
+  rules:
+    A: "Disjoint touches — no two parallel phases mutate same file"
+    B: "No ordering via side-effects — declare depends_on"
+    C: "Independent Verification per parallel phase"
+    D: "Independent Rollback per sibling"
+    E: "Shared-read OK; shared-write not OK"
+    F: "Destructive ops isolated unless rollback proven safe"
+  construction: "cluster → touches/depends_on → DAG → topo groups → validate A–F → emit dependency table"
+  checkpoint: "one user approval per parallel group"
+
+agent_resolution_order:
+  - "Org-tier tech-lead resolves {repo}/.cursor/agents/ at dispatch; subtasks pin team_path not tech-lead paths"
+  - "Lazy vp-onboarding only when team empty AND requires_execution_in_repo"
+  - "Org specialists via cto/code-reviewer advise; do not replace tech-lead execution orchestration"
